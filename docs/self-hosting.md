@@ -92,8 +92,18 @@ The installer also supports local tarball artifacts if they are added to
 - `tmate-darwin-arm64.tar.gz`
 - `tmate-darwin-amd64.tar.gz`
 
-Each tarball must contain an executable file named `tmate`. The installer
-extracts it to `~/.local/bin/tmate`.
+Each tarball must contain an executable file named `tmate`. A single static
+binary is copied to `~/.local/bin/tmate`. A bundle layout is also supported:
+
+```text
+bin/tmate
+lib/*.dylib
+```
+
+Bundle tarballs are copied to `~/.local/opt/tmate`, and the installer creates
+`~/.local/bin/tmate` as a symlink to `~/.local/opt/tmate/bin/tmate`. For macOS,
+build the binary so its non-system dynamic libraries resolve relative to the
+bundle, for example with install names/rpaths based on `@loader_path/../lib`.
 
 The generated `.tmate.conf` looks like:
 

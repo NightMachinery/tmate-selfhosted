@@ -218,8 +218,19 @@ install_tarball_mirror() {
 		echo "mirrored artifact \$artifact does not contain an executable tmate file" >&2
 		return 1
 	}
-	cp "\$found" "\$HOME/.local/bin/tmate"
-	chmod +x "\$HOME/.local/bin/tmate"
+	case "\$found" in
+		*/bin/tmate)
+			bundle_root=\$(dirname "\$(dirname "\$found")")
+			mkdir -p "\$HOME/.local/opt"
+			rm -rf "\$HOME/.local/opt/tmate"
+			cp -R "\$bundle_root" "\$HOME/.local/opt/tmate"
+			ln -sf "\$HOME/.local/opt/tmate/bin/tmate" "\$HOME/.local/bin/tmate"
+			;;
+		*)
+			cp "\$found" "\$HOME/.local/bin/tmate"
+			chmod +x "\$HOME/.local/bin/tmate"
+			;;
+	esac
 	case ":\$PATH:" in
 		*:"\$HOME/.local/bin":*) ;;
 		*) echo "installed tmate to \$HOME/.local/bin; add it to PATH if your shell does not already include it" ;;
